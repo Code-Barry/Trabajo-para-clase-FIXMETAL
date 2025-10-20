@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIXMETAL - Descubre errores y mejoralos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #006d77 0%, #83c5be 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: #fff;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            min-height: 500px;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        /* Pantalla de inicio */
+        #start-screen {
+            background: linear-gradient(135deg, #000 0%, #006d77 100%);
+        }
+
+        .logo {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #83c5be;
+            text-shadow: 0 0 10px rgba(131, 197, 190, 0.7);
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            color: #edf6f9;
+        }
+
+        .btn {
+            background-color: #83c5be;
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            background-color: #edf6f9;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Pantalla del juego */
+        #game-screen {
+            background: linear-gradient(135deg, #000 0%, #00464d 100%);
+        }
+
+        .appliance-image {
+            width: 300px;
+            height: 300px;
+            object-fit: contain;
+            background-color: #001f24;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px solid #83c5be;
+            box-shadow: 0 0 20px rgba(131, 197, 190, 0.3);
+        }
+
+        .appliance-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #83c5be;
+            margin-bottom: 25px;
+            text-transform: capitalize;
+            text-shadow: 0 0 10px rgba(131, 197, 190, 0.5);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .name-animation {
+            animation: nameAppear 0.8s ease-out forwards;
+        }
+
+        @keyframes nameAppear {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(0.8);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-5px) scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .timer-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .timer-btn {
+            background-color: #e29578;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timer-btn:hover {
+            background-color: #ffb4a2;
+            transform: translateY(-3px);
+        }
+
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e29578;
+            text-shadow: 0 0 10px rgba(226, 149, 120, 0.5);
+            margin: 10px 0;
+        }
+
+        .timer-ended {
+            color: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .refresh-btn {
+            background-color: #83c5be;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .refresh-btn:hover {
+            background-color: #edf6f9;
+            transform: translateY(-3px);
+        }
+
+        .instructions {
+            margin-top: 20px;
+            color: #83c5be;
+            font-size: 0.9rem;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .logo {
+                font-size: 3rem;
+            }
+            
+            .appliance-image {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .appliance-name {
+                font-size: 1.7rem;
+            }
+            
+            .timer-display {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Pantalla de inicio -->
+        <div id="start-screen" class="screen active">
+            <div class="logo">FIXMETAL</div>
+            <div class="subtitle">Descubre errores y mejoralos</div>
+            <button id="start-btn" class="btn">Iniciar Juego</button>
+        </div>
+
+        <!-- Pantalla del juego -->
+        <div id="game-screen" class="screen">
+            <img id="appliance-img" class="appliance-image" src="" alt="Electrodoméstico">
+            <div id="appliance-name" class="appliance-name"></div>
+            
+            <div class="timer-section">
+                <button id="timer-btn" class="timer-btn">
+                    <span>⏱️</span> Iniciar Temporizador
+                </button>
+                <div id="timer-display" class="timer-display">20</div>
+            </div>
+            
+            <button id="refresh-btn" class="refresh-btn">
+                <span>🔄</span> Siguiente Electrodoméstico
+            </button>
+            
+            <div class="instructions">
+                Haz clic en el botón del reloj para iniciar el temporizador de 20 segundos.
+                Cuando termine, podrás pasar al siguiente electrodoméstico.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const startBtn = document.getElementById('start-btn');
+        const applianceImg = document.getElementById('appliance-img');
+        const applianceName = document.getElementById('appliance-name');
+        const timerBtn = document.getElementById('timer-btn');
+        const timerDisplay = document.getElementById('timer-display');
+        const refreshBtn = document.getElementById('refresh-btn');
+
+        // Variables del juego
+        let timer;
+        let timeLeft = 20;
+        let timerRunning = false;
+
+        // Tus imágenes locales con sus nombres
+        const applianceData = [
+            { image: 'images/aspiradora.jpg', name: 'Aspiradora' },
+            { image: 'images/batidora.jpg', name: 'Batidora' },
+            { image: 'images/cafetera.jpg', name: 'Cafetera' },
+            { image: 'images/freidora.jpg', name: 'Freidora' },
+            { image: 'images/horno.jpg', name: 'Horno' },
+            { image: 'images/lavadora.jpg', name: 'Lavadora' },
+            { image: 'images/microondas.jpg', name: 'Microondas' },
+            { image: 'images/nevera.jpg', name: 'Nevera' },
+            { image: 'images/tostadora.jpg', name: 'Tostadora' }
+        ];
+
+        // Inicializar el juego
+        function initGame() {
+            // Cambiar a la pantalla del juego
+            startScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            
+            // Cargar una imagen aleatoria
+            loadRandomAppliance();
+            
+            // Reiniciar el temporizador
+            resetTimer();
+        }
+
+        // Cargar una imagen aleatoria con animación
+        function loadRandomAppliance() {
+            // Quitar animación anterior
+            applianceName.classList.remove('name-animation');
+            
+            // Pequeño delay para que se note la animación
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * applianceData.length);
+                const selectedAppliance = applianceData[randomIndex];
+                
+                applianceImg.src = selectedAppliance.image;
+                applianceName.textContent = selectedAppliance.name;
+                
+                // Activar animación
+                applianceName.classList.add('name-animation');
+                
+                // Para debug - ver en consola qué imagen se cargó
+                console.log('Electrodoméstico cargado:', selectedAppliance.name, '-', selectedAppliance.image);
+            }, 100);
+        }
+
+        // Iniciar el temporizador
+        function startTimer() {
+            if (timerRunning) return;
+            
+            timerRunning = true;
+            timerBtn.disabled = true;
+            timerBtn.style.opacity = '0.7';
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                
+                if (timeLeft <= 5) {
+                    timerDisplay.classList.add('timer-ended');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    timerRunning = false;
+                    timerBtn.disabled = false;
+                    timerBtn.style.opacity = '1';
+                    timerDisplay.textContent = '¡Tiempo!';
+                }
+            }, 1000);
+        }
+
+        // Reiniciar el temporizador
+        function resetTimer() {
+            clearInterval(timer);
+            timeLeft = 20;
+            timerRunning = false;
+            timerBtn.disabled = false;
+            timerBtn.style.opacity = '1';
+            timerDisplay.textContent = timeLeft;
+            timerDisplay.classList.remove('timer-ended');
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', initGame);
+        
+        timerBtn.addEventListener('click', () => {
+            if (!timerRunning) {
+                startTimer();
+            }
+        });
+        
+        refreshBtn.addEventListener('click', () => {
+            loadRandomAppliance();
+            resetTimer();
+        });
+
+        // Cargar una imagen inicial (para previsualización)
+        window.addEventListener('load', () => {
+            // Solo cargar si estamos en la pantalla de juego
+            if (gameScreen.classList.contains('active')) {
+                loadRandomAppliance();
+            }
+        });
+    </script>
+</body>
+</html>
